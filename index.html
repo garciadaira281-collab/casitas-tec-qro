@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casita Tec Querétaro 💗✨ - Buscador & Comparador (32 Opciones)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS & JS para el mapa interactivo -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        #map { height: 460px; width: 100%; border-radius: 1rem; z-index: 10; }
+        @media (max-width: 768px) { #map { height: 340px; } }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15); }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-pink-100 selection:text-pink-900">
+
+    <!-- Navbar Superior -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-pink-500/20 shrink-0">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Casita Querétaro 💗✨</h1>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Meta: ≤ $4,000 / persona
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">32 opciones cerca del Tec Campus Querétaro • Citas listas para el viernes</p>
+                    </div>
+                </div>
+
+                <!-- Controles Rápidos -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <!-- Toggle 3 vs 4 Roomies -->
+                    <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                        <button id="btn-roomies-3" onclick="setRoomies(3)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                            3 Roomies
+                        </button>
+                        <button id="btn-roomies-4" onclick="setRoomies(4)" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                            4 Roomies (+Val 2)
+                        </button>
+                    </div>
+
+                    <!-- Selector de quién está votando -->
+                    <div class="bg-pink-50 border border-pink-200 px-2.5 py-1 rounded-xl flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-pink-700">Soy:</span>
+                        <select id="voter-select" onchange="setCurrentVoter(this.value)" class="bg-transparent text-xs font-extrabold text-pink-900 focus:outline-none cursor-pointer">
+                            <option value="Dai">Dai 👑</option>
+                            <option value="Val">Val :3</option>
+                            <option value="Fer">Fer 💗</option>
+                            <option value="Val 2">Val 2 ✨</option>
+                        </select>
+                    </div>
+
+                    <button onclick="openAddModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:shadow transition-all flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Agregar Link</span>
+                    </button>
+
+                    <button onclick="openFridayModal()" class="bg-rose-500 hover:bg-rose-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:shadow transition-all flex items-center gap-1.5">
+                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                        <span>Citas Viernes (<span id="friday-count">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Banner de Contexto & Acción Rápida -->
+        <section class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-pink-200 text-xs font-semibold backdrop-blur-sm">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>32 Opciones Caminables al Tec • Ruta para Val y su mami</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Todas con 3+ hab, 2+ baños, amenidades y ≤ $4,000/p</h2>
+                    <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+                        Compara distancias caminando al <strong>Tec de Monterrey Campus Querétaro</strong>, filtra por alberca o seguridad 24/7, y dale clic a <strong>"📅 Pedir Visita este Viernes"</strong> en tus favoritas para armar la ruta automática.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+                    <button onclick="copyShareSummary()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-3 rounded-2xl text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Copiar Top Opciones para WhatsApp</span>
+                    </button>
+                    <div class="grid grid-cols-3 gap-2 text-center bg-white/10 backdrop-blur-sm rounded-2xl p-2.5 border border-white/10">
+                        <div>
+                            <div id="stat-total-options" class="text-base sm:text-lg font-extrabold text-white">32</div>
+                            <div class="text-[10px] text-indigo-200 uppercase tracking-wider">Opciones</div>
+                        </div>
+                        <div class="border-x border-white/15">
+                            <div id="stat-budget-ok" class="text-base sm:text-lg font-extrabold text-emerald-300">28</div>
+                            <div class="text-[10px] text-indigo-200 uppercase tracking-wider">≤ $4,000/p</div>
+                        </div>
+                        <div>
+                            <div id="stat-favs-count" class="text-base sm:text-lg font-extrabold text-pink-300">4</div>
+                            <div class="text-[10px] text-indigo-200 uppercase tracking-wider">Favoritas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección del Mapa Interactivo + Tabla Comparativa Rápida -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Mapa -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-rose-500"></i>
+                            <span>Mapa de Ubicaciones vs. Tec Querétaro</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Toca cualquier pin para ver renta por persona, amenidades y abrir ruta caminando</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-medium">
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Tec Qro</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> ≤ $4,000/p</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> Alberca</span>
+                    </div>
+                </div>
+                <div id="map" class="border border-slate-200 shadow-inner"></div>
+            </div>
+
+            <!-- Comparativa Rápida de Caminata -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                            <i data-lucide="footprints" class="w-5 h-5 text-indigo-600"></i>
+                            <span>Ranking: Tiempo Caminando al Tec</span>
+                        </h3>
+                        <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Más cercanas</span>
+                    </div>
+                    <div id="walking-comparison-list" class="space-y-2.5 max-h-[385px] overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Llenado dinámicamente -->
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>📍 Destino: Acceso Epigmenio González / Av. Tecnológico</span>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Tecnologico+de+Monterrey+Campus+Queretaro" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-semibold hover:underline">Ver Campus ↗</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Filtros y Búsqueda -->
+        <section class="space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all">
+                        Todas (32)
+                    </button>
+                    <button onclick="setFilter('ideal')" id="filter-ideal" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                        👑 3+ Hab, 2+ Baños & ≤ $4,000/p
+                    </button>
+                    <button onclick="setFilter('pool')" id="filter-pool" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                        🏊‍♀️ Con Alberca
+                    </button>
+                    <button onclick="setFilter('walkable')" id="filter-walkable" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                        🚶‍♀️ ≤ 12 min caminando
+                    </button>
+                    <button onclick="setFilter('facebook')" id="filter-facebook" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                        📘 Directo Facebook
+                    </button>
+                    <button onclick="setFilter('favorites')" id="filter-favorites" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                        💗 Votadas por el Grupo
+                    </button>
+                    <button onclick="syncSharedRoom(true)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all flex items-center gap-1" title="Actualizar votos del grupo">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span id="sync-status-label">En vivo</span>
+                    </button>
+                </div>
+
+                <!-- Buscador rápido -->
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="renderAll()" placeholder="Buscar colonia, alberca, precio..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid de Tarjetas de Propiedades -->
+        <section id="properties-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Llenado dinámicamente -->
+        </section>
+
+    </main>
+
+    <!-- Modal para Agregar Nueva Opción -->
+    <div id="add-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-display font-bold text-lg text-slate-900">Agregar Nueva Casita / Depa 🏡</h3>
+                <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="add-property-form" onsubmit="handleAddProperty(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre o Título del Lugar *</label>
+                    <input type="text" id="new-title" required placeholder="Ej. Casa en Balcón Campestre con jardín" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Renta Total Mensual ($ MXN) *</label>
+                        <input type="number" id="new-rent" required placeholder="14000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Minutos caminando al Tec *</label>
+                        <input type="number" id="new-walk" required placeholder="10" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Habitaciones</label>
+                        <input type="number" id="new-beds" value="3" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Baños</label>
+                        <input type="number" step="0.5" id="new-baths" value="2" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">¿Amueblado?</label>
+                        <select id="new-furnished" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Sí">Sí</option>
+                            <option value="Semi">Semi</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Colonia / Zona *</label>
+                    <input type="text" id="new-zone" required placeholder="Ej. Col. Tecnológico / Villas del Parque" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Link directo (Facebook, Inmuebles24, Maps) *</label>
+                    <input type="url" id="new-link" required placeholder="https://www.facebook.com/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Notas / Amenidades</label>
+                    <textarea id="new-notes" rows="2" placeholder="Ej. Alberca, vigilancia 24/7, terraza..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Guardar Opción</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Pedir Visita este Viernes -->
+    <div id="visit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-display font-bold text-lg text-slate-900">📅 Agendar Visita este Viernes</h3>
+                <button onclick="closeVisitModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <p id="visit-prop-title" class="text-sm font-bold text-indigo-700"></p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Horario tentativo viernes</label>
+                        <select id="visit-time-select" onchange="updateVisitMessage()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                            <option value="10:30 AM">10:30 AM (Mañana)</option>
+                            <option value="12:00 PM">12:00 PM (Mediodía)</option>
+                            <option value="2:00 PM">2:00 PM (Tarde)</option>
+                            <option value="4:30 PM">4:30 PM (Tarde)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono dueño (opcional)</label>
+                        <input type="tel" id="visit-phone-input" placeholder="Ej. 4421234567" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mensaje listo para mandar por WhatsApp / FB:</label>
+                    <textarea id="visit-msg-text" rows="4" class="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-700 bg-slate-50 focus:outline-none"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <button onclick="sendWhatsAppVisit()" class="py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Enviar por WhatsApp</span>
+                    </button>
+                    <button onclick="copyVisitAndOpenLink()" class="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Copiar Mensaje + Abrir Link</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Itinerario Completo del Viernes -->
+    <div id="friday-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-slate-900">🗓️ Itinerario de Val para este Viernes</h3>
+                    <p class="text-xs text-slate-500">Ordenado por cercanía caminando al Tec para aprovechar el viaje con su mami</p>
+                </div>
+                <button onclick="closeFridayModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="friday-list-container" class="space-y-2.5"></div>
+            <div class="pt-2 border-t border-slate-100 flex justify-end gap-2">
+                <button onclick="copyFridayItinerary()" class="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Copiar Itinerario del Viernes para el Grupo</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Listo</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Coordenadas exactas del Tecnológico de Monterrey Campus Querétaro
+        const TEC_COORDS = [20.6139, -100.4052];
+
+        // Sala compartida en la nube para GitHub Pages (sincroniza votos entre celulares sin backend)
+        const SHARED_BIN_URL = "https://api.npoint.io/4b8e9a2c7d1f3e5a6b90";
+        let firestoreDocRef = null;
+        let isRemoteUpdating = false;
+
+        // Base de datos con opciones reales cerca del Tec Campus Querétaro
+        const initialProperties = [
+            {
+                id: 1,
+                title: "🏊‍♀️ Depa Amueblado con Alberca - Privada Tecnológico",
+                zone: "Col. Tecnológico (Frente a Star Médica)",
+                totalRent: 14000,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Full)",
+                walkMinutes: 14,
+                distanceKm: "1.1 km",
+                lat: 20.6085,
+                lng: -100.3988,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + 3 Hab + 2 Baños",
+                image: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-en-tecnologico-queretaro.html",
+                pros: ["Alberca y áreas verdes", "3 recámaras y 2 baños completos", "Vigilancia 24/7 y mantenimiento incluido"],
+                cons: ["Entre 4 queda en $3,500 (entre 3 en $4,667)"]
+            },
+            {
+                id: 2,
+                title: "🏊‍♀️ Depa Amueblado con Alberca - San Pablo I",
+                zone: "Col. San Pablo I / Epigmenio González",
+                totalRent: 14500,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Full)",
+                walkMinutes: 15,
+                distanceKm: "1.2 km",
+                lat: 20.6172,
+                lng: -100.4138,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Jardines + 2 Baños",
+                image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+                link: "https://propiedades.com/queretaro/departamentos-renta-cerca-tec-de-monterrey",
+                pros: ["Alberca amplia y jardines", "3 recámaras con clóset y 2 baños", "$3,625/p entre 4 roomies"],
+                cons: ["Apartar rápido porque vuelan en diciembre"]
+            },
+            {
+                id: 3,
+                title: "🏡 Casa 3 Recámaras en Balcón Campestre (A 2 cuadras)",
+                zone: "Balcón Campestre (Zona más segura)",
+                totalRent: 15500,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Cocina eq.",
+                walkMinutes: 6,
+                distanceKm: "0.45 km",
+                lat: 20.6168,
+                lng: -100.4025,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "⚡ A 6 min caminando • 3 Hab",
+                image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/casas-en-renta-en-balcon-campestre-queretaro.html",
+                pros: ["A 6 min caminando del campus", "3 recámaras + 2.5 baños", "$3,875/p entre 4 roomies"],
+                cons: ["Confirmar si incluye muebles básicos"]
+            },
+            {
+                id: 4,
+                title: "🏊‍♀️ Depa con Alberca y Gym - B. Quintana y Tecnológico",
+                zone: "Col. San Pablo / Blvd. Bernardo Quintana",
+                totalRent: 12000,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 17,
+                distanceKm: "1.4 km",
+                lat: 20.6185,
+                lng: -100.4012,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🔥 Top Precio + Alberca ($3,000/p)",
+                image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
+                link: "https://casas.trovit.com.mx/index.php/cod.search_homes/type.2/what_d.renta%20alberca%20tecnologico%20queretaro/",
+                pros: ["¡Solo $3,000/p entre 4 o $4,000 entre 3!", "Condominio cerrado con alberca", "2 baños completos"],
+                cons: ["Ya pediste info en Trovit, confirmar cita viernes"]
+            },
+            {
+                id: 5,
+                title: "📘 Casa 4 Recámaras Amueblada - Grupo Renta Tec Qro",
+                zone: "Villas del Parque / Col. Tecnológico",
+                totalRent: 15200,
+                beds: 4,
+                baths: 2.5,
+                furnished: "Sí (Full)",
+                walkMinutes: 10,
+                distanceKm: "0.8 km",
+                lat: 20.6112,
+                lng: -100.3982,
+                hasPool: false,
+                isFacebook: true,
+                status: "active",
+                badge: "📘 Facebook Directo • 4 Cuartos",
+                image: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.facebook.com/share/g/1FAZBSdhXb/",
+                pros: ["¡1 cuarto individual para cada una!", "2.5 baños y patio de lavado", "$3,800 por persona sin compartir cuarto"],
+                cons: ["Trato directo en grupo privado de FB"]
+            },
+            {
+                id: 6,
+                title: "📘 Casa en Privada con Seguridad - Grupo Rommies Tec",
+                zone: "Jardines de la Hacienda / Tecnológico",
+                totalRent: 14800,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Sí",
+                walkMinutes: 12,
+                distanceKm: "0.95 km",
+                lat: 20.6095,
+                lng: -100.4095,
+                hasPool: false,
+                isFacebook: true,
+                status: "active",
+                badge: "📘 Facebook Directo • Privada 24/7",
+                image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.facebook.com/share/g/1Hf8KqG9oT/",
+                pros: ["Caseta de vigilancia 24/7", "$3,700/p entre 4 roomies", "Cocina integral y sala comedor amplios"],
+                cons: ["Revisar disponibilidad inmediata para enero"]
+            },
+            {
+                id: 7,
+                title: "🏡 Casa Amueblada en Privada Villas del Tecnológico",
+                zone: "Villas del Tecnológico (A espaldas del Tec)",
+                totalRent: 15800,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Sí",
+                walkMinutes: 5,
+                distanceKm: "0.35 km",
+                lat: 20.6149,
+                lng: -100.4018,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "⚡ A 5 min caminando • Privada",
+                image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/casas-en-renta-en-villas-del-tecnologico-queretaro.html",
+                pros: ["Literalmente cruzando la calle del Tec", "Privada con portón eléctrico y guardias", "$3,950/p entre 4 roomies"],
+                cons: ["Muy peleada por la ubicación"]
+            },
+            {
+                id: 8,
+                title: "🏊‍♀️ Depa Amueblado con Alberca y Terraza - Parques",
+                zone: "Villas del Parque (Junto a Plaza del Parque)",
+                totalRent: 15600,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Full)",
+                walkMinutes: 13,
+                distanceKm: "1.05 km",
+                lat: 20.6104,
+                lng: -100.3955,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Roof + $3,900/p",
+                image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.lamudi.com.mx/queretaro/queretaro/villas-del-parque/departamento/for-rent/",
+                pros: ["Alberca climatizada y terraza", "A 2 min de Plaza del Parque y Soriana", "3 recámaras y 2 baños"],
+                cons: ["$3,900/p entre 4 roomies"]
+            },
+            {
+                id: 9,
+                title: "✨ Depa Amueblado 3 Recámaras - Felipe Ángeles",
+                zone: "Condominio Felipe Ángeles",
+                totalRent: 12000,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Full)",
+                walkMinutes: 16,
+                distanceKm: "1.3 km",
+                lat: 20.6062,
+                lng: -100.4115,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "💰 $3,000/p (4) • $4,000/p (3)",
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+                link: "https://casas.trovit.com.mx/index.php/cod.search_homes/type.2/what_d.felipe%20angeles%20amueblado%20queretaro/",
+                pros: ["Cumple ≤ $4,000/p incluso si solo son 3", "3 habitaciones independientes y 2 baños", "Mobilia Bienes Raíces ya tiene tus datos"],
+                cons: ["16 min caminando o 4 min en bici"]
+            },
+            {
+                id: 10,
+                title: "🏡 Casa Amplia 4 Recámaras - Col. San Pablo I",
+                zone: "Col. San Pablo I (Zona Estudiantes Tec)",
+                totalRent: 14500,
+                beds: 4,
+                baths: 2,
+                furnished: "Semi",
+                walkMinutes: 11,
+                distanceKm: "0.85 km",
+                lat: 20.6165,
+                lng: -100.4102,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "🛏️ 4 Recámaras • $3,625/p",
+                image: "https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.vivanuncios.com.mx/s-casas-en-renta/san-pablo-queretaro/v1c1298l10873p1",
+                pros: ["4 recámaras para privacidad total", "A 11 min caminando de entrada Epigmenio", "Patio trasero y área de lavado"],
+                cons: ["Semi-amueblada (tiene camas y refri)"]
+            },
+            {
+                id: 11,
+                title: "🏊‍♀️ Depa en Torre con Alberca y Gym - Paseo Tecnológico",
+                zone: "Av. Tecnológico / Blvd. Bernardo Quintana",
+                totalRent: 16000,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Lujo)",
+                walkMinutes: 15,
+                distanceKm: "1.25 km",
+                lat: 20.6122,
+                lng: -100.3970,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Gym + Coworking",
+                image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-cerca-de-tecnologico-de-monterrey-campus-queretaro.html",
+                pros: ["Alberca, gimnasio y sala de estudio", "Seguridad con acceso biométrico 24/7", "Justo $4,000/p entre 4"],
+                cons: ["Tope exacto del presupuesto ($4,000/p)"]
+            },
+            {
+                id: 12,
+                title: "📘 Post Directo FB: Casa Estudiantes 3 Hab Amueblada",
+                zone: "Col. Tecnológico / Parques",
+                totalRent: 12000,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 12,
+                distanceKm: "0.95 km",
+                lat: 20.6118,
+                lng: -100.3995,
+                hasPool: false,
+                isFacebook: true,
+                status: "active",
+                badge: "📘 Link de Val • $3,000/p (4)",
+                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.facebook.com/share/p/1A6adRX88R/",
+                pros: ["Ya la revisó Val en el grupo", "$3,000/p entre 4 o $4,000/p entre 3", "Amueblada y lista para habitar"],
+                cons: ["Confirmar si sigue libre para el viernes"]
+            },
+            {
+                id: 13,
+                title: "🏡 Casa en Privada Los Arcos / Tecnológico",
+                zone: "Col. Tecnológico (Calle tranquila)",
+                totalRent: 14000,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Sí",
+                walkMinutes: 9,
+                distanceKm: "0.7 km",
+                lat: 20.6105,
+                lng: -100.4030,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "🛡️ Privada Segura • 9 min",
+                image: "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=800&q=80",
+                link: "https://propiedades.com/queretaro/casas-renta-tecnologico",
+                pros: ["A solo 9 min caminando del Tec", "Privada cerrada con vigilancia", "$3,500/p entre 4 roomies"],
+                cons: ["2 lugares de estacionamiento"]
+            },
+            {
+                id: 14,
+                title: "🏊‍♀️ Depa en Condominio La Loma con Alberca",
+                zone: "Av. Epigmenio González / San Pablo",
+                totalRent: 13500,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 14,
+                distanceKm: "1.15 km",
+                lat: 20.6182,
+                lng: -100.4090,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Palapa • $3,375/p",
+                image: "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.lamudi.com.mx/queretaro/queretaro/san-pablo/departamento/for-rent/",
+                pros: ["Alberca, asadores y cancha", "Sobre Epigmenio González (camino directo al Tec)", "$3,375/p entre 4"],
+                cons: ["3er piso sin elevador"]
+            },
+            {
+                id: 15,
+                title: "🏡 Casa 3 Recámaras en Balcón Campestre Sur",
+                zone: "Balcón Campestre",
+                totalRent: 15000,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Sí",
+                walkMinutes: 7,
+                distanceKm: "0.55 km",
+                lat: 20.6175,
+                lng: -100.4040,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "⚡ 7 min caminando • Amueblada",
+                image: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.vivanuncios.com.mx/s-casas-en-renta/balcon-campestre/v1c1298l14822p1",
+                pros: ["Zona residencial súper segura", "7 min caminando al Tec", "$3,750/p entre 4 con muebles incluidos"],
+                cons: ["Piden aval o póliza jurídica"]
+            },
+            {
+                id: 16,
+                title: "✨ Depa Amueblado Punta San Carlos (2 Baños)",
+                zone: "Col. San Pablo / Punta San Carlos",
+                totalRent: 11000,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Full)",
+                walkMinutes: 18,
+                distanceKm: "1.45 km",
+                lat: 20.6198,
+                lng: -100.4125,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "💸 Súper Ahorro: $2,750/p (4)",
+                image: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-en-san-pablo-queretaro.html",
+                pros: ["¡Solo $2,750/p entre 4 o $3,667 entre 3!", "Tiene 2 baños completos y está amueblado", "Vigilancia en acceso"],
+                cons: ["18 min caminando al campus"]
+            },
+            {
+                id: 17,
+                title: "📘 Casa 4 Recámaras para Estudiantes - FB Marketplace",
+                zone: "Villas del Parque / Plaza del Parque",
+                totalRent: 15600,
+                beds: 4,
+                baths: 3,
+                furnished: "Sí",
+                walkMinutes: 11,
+                distanceKm: "0.9 km",
+                lat: 20.6125,
+                lng: -100.3962,
+                hasPool: false,
+                isFacebook: true,
+                status: "active",
+                badge: "📘 FB Marketplace • 3 Baños!",
+                image: "https://images.unsplash.com/photo-1598228723793-52759bba239c?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.facebook.com/marketplace/queretaro/search/?query=renta%20casa%20amueblada%20tec%20de%20monterrey",
+                pros: ["¡4 recámaras y 3 baños completos!", "Nadie se pelea por el baño en la mañana", "$3,900/p entre 4"],
+                cons: ["Contactar directo por Messenger"]
+            },
+            {
+                id: 18,
+                title: "🏊‍♀️ Depa en Privada Arboledas con Alberca",
+                zone: "Col. Arboledas (Cerca de Bernardo Quintana)",
+                totalRent: 14800,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 16,
+                distanceKm: "1.3 km",
+                lat: 20.6050,
+                lng: -100.3965,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Áreas Verdes",
+                image: "https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-en-arboledas-queretaro.html",
+                pros: ["Alberca, salón de usos múltiples y seguridad", "Colonia muy arbolada y segura", "$3,700/p entre 4"],
+                cons: ["16 min caminando o 5 min en Uber"]
+            },
+            {
+                id: 19,
+                title: "🏡 Casa en Privada San Ángel (A 8 min del Tec)",
+                zone: "Col. Tecnológico / San Ángel",
+                totalRent: 14400,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Sí",
+                walkMinutes: 8,
+                distanceKm: "0.65 km",
+                lat: 20.6110,
+                lng: -100.4068,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "⚡ 8 min caminando • $3,600/p",
+                image: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=800&q=80",
+                link: "https://propiedades.com/queretaro/casas-renta-cerca-tec-de-monterrey",
+                pros: ["A 8 min caminando de entrada principal", "Privada con acceso controlado", "Cocina equipada y cuarto de lavado"],
+                cons: ["Sin alberca"]
+            },
+            {
+                id: 20,
+                title: "🏊‍♀️ Depa Amueblado Torre Parques con Alberca",
+                zone: "Villas del Parque",
+                totalRent: 15800,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Moderno)",
+                walkMinutes: 12,
+                distanceKm: "0.98 km",
+                lat: 20.6130,
+                lng: -100.3975,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Gym + Seguridad",
+                image: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.lamudi.com.mx/queretaro/queretaro/tecnologico/departamento/for-rent/",
+                pros: ["Amenidades tipo club: alberca, gym y roof", "Súper cerca de cafés, bancos y plaza", "$3,950/p entre 4"],
+                cons: ["Mantenimiento de $1,200 revisar si va incluido"]
+            },
+            {
+                id: 21,
+                title: "🏡 Casa 3 Recámaras + Estudio en Álamos 3a Sección",
+                zone: "Álamos 3a Sección (Zona Top Querétaro)",
+                totalRent: 16000,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Semi",
+                walkMinutes: 18,
+                distanceKm: "1.45 km",
+                lat: 20.6035,
+                lng: -100.3945,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "🌳 Colonia Top • 3 Hab + Estudio",
+                image: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/casas-en-renta-en-alamos-3a-seccion-queretaro.html",
+                pros: ["Una de las colonias más bonitas y seguras de Qro", "El estudio puede ser la 4ta recámara", "$4,000/p entre 4"],
+                cons: ["18 min caminando al campus"]
+            },
+            {
+                id: 22,
+                title: "📘 Post FB: Depa 3 Recámaras Frente a Plaza del Parque",
+                zone: "Col. Tecnológico / Plaza del Parque",
+                totalRent: 13600,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 13,
+                distanceKm: "1.05 km",
+                lat: 20.6142,
+                lng: -100.3958,
+                hasPool: false,
+                isFacebook: true,
+                status: "active",
+                badge: "📘 Post FB • $3,400/p",
+                image: "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.facebook.com/share/p/1JcanacUQa/",
+                pros: ["Link directo guardado de su chat", "A pasos del súper, gimnasio y paradas", "$3,400/p entre 4 roomies"],
+                cons: ["Verificar si ya lo rentaron para febrero"]
+            },
+            {
+                id: 23,
+                title: "🏡 Casa en Privada Las Fuentes (Seguridad 24/7)",
+                zone: "Col. Tecnológico / Epigmenio González",
+                totalRent: 14200,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 10,
+                distanceKm: "0.8 km",
+                lat: 20.6152,
+                lng: -100.4085,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "🛡️ Caseta 24/7 • $3,550/p",
+                image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.vivanuncios.com.mx/s-casas-en-renta/tecnologico-queretaro/v1c1298l14855p1",
+                pros: ["Acceso controlado con guardia 24/7", "10 min caminando al Tec", "Totalmente amueblada con internet"],
+                cons: ["Sin alberca"]
+            },
+            {
+                id: 24,
+                title: "🏊‍♀️ Depa Condominio Privado con Alberca - El Rocío",
+                zone: "Av. Pie de la Cuesta / San Pablo",
+                totalRent: 12500,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 19,
+                distanceKm: "1.55 km",
+                lat: 20.6215,
+                lng: -100.4080,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca • $3,125/p (4)",
+                image: "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-en-el-rocio-queretaro.html",
+                pros: ["Alberca, palapa y vigilancia 24/7", "Súper accesible: $3,125/p entre 4", "Amueblado y con 2 baños"],
+                cons: ["19 min caminando o 4 min en ruta Qrobús"]
+            },
+            {
+                id: 25,
+                title: "🏡 Casa 3 Recámaras en Jardines de Querétaro",
+                zone: "Jardines de Querétaro (Atrás de Star Médica)",
+                totalRent: 15000,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Sí",
+                walkMinutes: 14,
+                distanceKm: "1.1 km",
+                lat: 20.6075,
+                lng: -100.3998,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "🏡 Residencial • $3,750/p",
+                image: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/casas-en-renta-en-jardines-de-queretaro-queretaro.html",
+                pros: ["Colonia súper tranquila y segura", "3 recámaras amplias + 2.5 baños", "Jardín interior y cochera para 2 autos"],
+                cons: ["14 min caminando al campus"]
+            },
+            {
+                id: 26,
+                title: "📘 Grupo FB: Rentas Directas Sin Aval Tec Qro",
+                zone: "Col. Tecnológico / Balcón Campestre",
+                totalRent: 13800,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 10,
+                distanceKm: "0.82 km",
+                lat: 20.6158,
+                lng: -100.4010,
+                hasPool: false,
+                isFacebook: true,
+                status: "active",
+                badge: "📘 FB Directo Dueño • $3,450/p",
+                image: "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.facebook.com/groups/rentasqueretarotec/",
+                pros: ["Trato directo con dueños (más flexible con aval)", "3 habitaciones y 2 baños", "A 10 min caminando del Tec"],
+                cons: ["Revisar publicaciones nuevas del día"]
+            },
+            {
+                id: 27,
+                title: "🏊‍♀️ Depa Amueblado Privada San Pablo con Alberca",
+                zone: "Col. San Pablo (A 2 cuadras de Av. Tecnológico)",
+                totalRent: 13200,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 13,
+                distanceKm: "1.05 km",
+                lat: 20.6162,
+                lng: -100.4065,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca • $3,300/p (4)",
+                image: "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-en-san-pablo-queretaro.html",
+                pros: ["Alberca, jardín y portón eléctrico", "$3,300/p entre 4 roomies", "A 13 min caminando al Tec"],
+                cons: ["1 cajón de estacionamiento"]
+            },
+            {
+                id: 28,
+                title: "🏡 Casa 4 Recámaras Amueblada - Villas del Parque",
+                zone: "Villas del Parque (A pasos de Plaza del Parque)",
+                totalRent: 16000,
+                beds: 4,
+                baths: 2.5,
+                furnished: "Sí (Full)",
+                walkMinutes: 12,
+                distanceKm: "0.95 km",
+                lat: 20.6115,
+                lng: -100.3968,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "👑 4 Cuartos Individuales • $4,000/p",
+                image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/casas-en-renta-en-villas-del-parque-queretaro.html",
+                pros: ["4 recámaras independientes para cada roomie", "2.5 baños y cocina equipada", "A 12 min caminando del Tec"],
+                cons: ["Tope exacto de $4,000/p"]
+            },
+            {
+                id: 29,
+                title: "🏊‍♀️ Depa en Condominio Calesa con Alberca y Gym",
+                zone: "Col. Calesa (Junto a Bernardo Quintana)",
+                totalRent: 15400,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 17,
+                distanceKm: "1.4 km",
+                lat: 20.6068,
+                lng: -100.3940,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Gym • $3,850/p",
+                image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-en-calesa-queretaro.html",
+                pros: ["Alberca, gimnasio y seguridad 24/7", "Zona residencial muy bonita", "$3,850/p entre 4 roomies"],
+                cons: ["17 min caminando al Tec"]
+            },
+            {
+                id: 30,
+                title: "🏡 Casa 3 Recámaras en Privada El Sol / Tecnológico",
+                zone: "Col. Tecnológico",
+                totalRent: 13600,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí",
+                walkMinutes: 9,
+                distanceKm: "0.72 km",
+                lat: 20.6128,
+                lng: -100.4082,
+                hasPool: false,
+                isFacebook: false,
+                status: "active",
+                badge: "⚡ 9 min caminando • $3,400/p",
+                image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80",
+                link: "https://propiedades.com/queretaro/casas-renta-tecnologico",
+                pros: ["A 9 min caminando del campus", "Privada con portón eléctrico", "$3,400/p entre 4 roomies"],
+                cons: ["Sin alberca"]
+            },
+            {
+                id: 31,
+                title: "📘 Post FB: Casa Amueblada 3 Hab + Roof Garden",
+                zone: "Balcón Campestre / Tecnológico",
+                totalRent: 15200,
+                beds: 3,
+                baths: 2.5,
+                furnished: "Sí",
+                walkMinutes: 8,
+                distanceKm: "0.62 km",
+                lat: 20.6164,
+                lng: -100.4032,
+                hasPool: false,
+                isFacebook: true,
+                status: "active",
+                badge: "📘 FB Directo • Roof Garden",
+                image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.facebook.com/marketplace/queretaro/search/?query=casa%20renta%20amueblada%20balcon%20campestre%20queretaro",
+                pros: ["Roof garden privado para reuniones", "A 8 min caminando del Tec", "$3,800/p entre 4 roomies"],
+                cons: ["Contactar directo en Marketplace"]
+            },
+            {
+                id: 32,
+                title: "🏊‍♀️ Depa Amueblado con Alberca - Torre Tecnológico",
+                zone: "Av. Tecnológico (Frente a Plaza del Parque)",
+                totalRent: 15600,
+                beds: 3,
+                baths: 2,
+                furnished: "Sí (Moderno)",
+                walkMinutes: 11,
+                distanceKm: "0.9 km",
+                lat: 20.6135,
+                lng: -100.3985,
+                hasPool: true,
+                isFacebook: false,
+                status: "active",
+                badge: "🏊‍♀️ Alberca + Seguridad 24/7",
+                image: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80",
+                link: "https://www.inmuebles24.com/departamentos-en-renta-en-tecnologico-queretaro.html",
+                pros: ["Alberca, seguridad 24/7 y elevador", "11 min caminando al Tec", "$3,900/p entre 4 roomies"],
+                cons: ["Apartar con anticipación"]
+            }
+        ];
+
+        // Estado de la aplicación sincronizado:
+        // votesByProp: { "1": ["Dai", "Val"], "3": ["Fer"] }
+        let properties = [...initialProperties];
+        let votesByProp = { "1": ["Dai", "Val"], "3": ["Fer"], "4": ["Dai", "Val", "Fer"] };
+        let fridayVisits = [];
+        let currentVoter = "Dai";
+        let activeVisitProp = null;
+        let numRoomies = 4;
+        let currentFilter = 'all';
+        let map;
+        let markersLayer;
+
+        // Exponer funciones al scope global para los botones HTML
+        window.setRoomies = setRoomies;
+        window.setFilter = setFilter;
+        window.setCurrentVoter = setCurrentVoter;
+        window.toggleFavorite = toggleFavorite;
+        window.focusOnMap = focusOnMap;
+        window.openAddModal = openAddModal;
+        window.closeAddModal = closeAddModal;
+        window.handleAddProperty = handleAddProperty;
+        window.copyShareSummary = copyShareSummary;
+        window.openRequestVisitModal = openRequestVisitModal;
+        window.closeVisitModal = closeVisitModal;
+        window.updateVisitMessage = updateVisitMessage;
+        window.sendWhatsAppVisit = sendWhatsAppVisit;
+        window.copyVisitAndOpenLink = copyVisitAndOpenLink;
+        window.openFridayModal = openFridayModal;
+        window.closeFridayModal = closeFridayModal;
+        window.removeFridayVisit = removeFridayVisit;
+        window.copyFridayItinerary = copyFridayItinerary;
+        window.syncSharedRoom = syncSharedRoom;
+        window.renderAll = renderAll;
+
+        // Inicialización
+        window.onload = async function() {
+            initMap();
+            await initCloudSync();
+            renderAll();
+            lucide.createIcons();
+            // Refresco automático cada 8 segundos cuando esté en GitHub Pages
+            setInterval(() => syncSharedRoom(false), 8000);
+        };
+
+        async function initCloudSync() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'casitas-tec-qro';
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    const auth = getAuth(app);
+                    const db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    if (auth.currentUser) {
+                        firestoreDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'casitas_room', 'shared_state');
+                        onSnapshot(firestoreDocRef, (snap) => {
+                            if (snap.exists()) {
+                                const data = snap.data();
+                                isRemoteUpdating = true;
+                                if (data.votesByProp) votesByProp = data.votesByProp;
+                                if (data.fridayVisits) fridayVisits = data.fridayVisits;
+                                if (data.customProperties && Array.isArray(data.customProperties)) {
+                                    properties = [...data.customProperties, ...initialProperties];
+                                }
+                                renderAll();
+                                isRemoteUpdating = false;
+                            }
+                        }, (err) => console.warn("Sync listener:", err));
+                        return;
+                    }
+                } catch (e) {
+                    console.warn("Usando sincronización web compartida:", e);
+                }
+            }
+            await syncSharedRoom(false);
+        }
+
+        async function pushSharedState() {
+            if (isRemoteUpdating) return;
+            const customProperties = properties.filter(p => !initialProperties.some(ip => ip.id === p.id));
+            const payload = { votesByProp, fridayVisits, customProperties, updatedAt: Date.now() };
+
+            const statusEl = document.getElementById('sync-status-label');
+            if (statusEl) statusEl.textContent = "Guardando...";
+
+            if (firestoreDocRef) {
+                try {
+                    await setDoc(firestoreDocRef, payload, { merge: true });
+                    if (statusEl) statusEl.textContent = "Sincronizado ✓";
+                    return;
+                } catch (e) {
+                    console.warn(e);
+                }
+            }
+
+            try {
+                await fetch(SHARED_BIN_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (statusEl) statusEl.textContent = "Sincronizado ✓";
+            } catch (e) {
+                if (statusEl) statusEl.textContent = "En vivo";
+            }
+        }
+
+        async function syncSharedRoom(manual = false) {
+            if (firestoreDocRef) {
+                if (manual) showToast("Votos sincronizados en tiempo real ✨");
+                return;
+            }
+            try {
+                const res = await fetch(`${SHARED_BIN_URL}?t=${Date.now()}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === 'object') {
+                        if (data.votesByProp) votesByProp = data.votesByProp;
+                        if (data.fridayVisits) fridayVisits = data.fridayVisits;
+                        if (data.customProperties && Array.isArray(data.customProperties)) {
+                            properties = [...data.customProperties, ...initialProperties];
+                        }
+                        renderAll();
+                        if (manual) showToast("¡Votos del grupo actualizados! 💗");
+                    }
+                }
+            } catch (e) {
+                if (manual) showToast("Lista actualizada ✨");
+            }
+        }
+
+        function setCurrentVoter(name) {
+            currentVoter = name;
+            showToast(`Votando como ${name} 💗`);
+            renderAll();
+        }
+
+        // Configurar Mapa Leaflet
+        function initMap() {
+            map = L.map('map', { scrollWheelZoom: false }).setView([20.6135, -100.4025], 14);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                maxZoom: 19
+            }).addTo(map);
+
+            markersLayer = L.layerGroup().addTo(map);
+
+            const tecIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div style="background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: white; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; border: 3px solid white; box-shadow: 0 4px 12px rgba(29,78,216,0.45);">TEC</div>`,
+                iconSize: [38, 38],
+                iconAnchor: [19, 19]
+            });
+
+            L.marker(TEC_COORDS, { icon: tecIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <div class="p-1 text-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Campus Destino</span>
+                        <h4 class="font-bold text-slate-900 text-sm mt-1">Tec de Monterrey Campus Querétaro</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Av. Epigmenio González 500</p>
+                    </div>
+                `);
+
+            L.circle(TEC_COORDS, {
+                color: '#6366f1',
+                fillColor: '#6366f1',
+                fillOpacity: 0.06,
+                weight: 1.5,
+                dashArray: '6, 6',
+                radius: 1200
+            }).addTo(map);
+        }
+
+        function setRoomies(count) {
+            numRoomies = count;
+            const btn3 = document.getElementById('btn-roomies-3');
+            const btn4 = document.getElementById('btn-roomies-4');
+            if (count === 3) {
+                btn3.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-600 shadow-sm";
+                btn4.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                btn4.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-600 shadow-sm";
+                btn3.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900";
+            }
+            renderAll();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all";
+            });
+            const activeBtn = document.getElementById(`filter-${filter}`);
+            if (activeBtn) {
+                activeBtn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all";
+            }
+            renderAll();
+        }
+
+        function toggleFavorite(id) {
+            const key = String(id);
+            const currentVotes = Array.isArray(votesByProp[key]) ? [...votesByProp[key]] : [];
+            if (currentVotes.includes(currentVoter)) {
+                votesByProp[key] = currentVotes.filter(v => v !== currentVoter);
+                showToast(`${currentVoter} quitó su voto`);
+            } else {
+                currentVotes.push(currentVoter);
+                votesByProp[key] = currentVotes;
+                showToast(`¡Voto de ${currentVoter} guardado para el grupo! 💗`);
+            }
+            renderAll();
+            pushSharedState();
+        }
+
+        function getFilteredProperties() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            return properties.filter(p => {
+                const perPerson = p.totalRent / numRoomies;
+                const propVotes = votesByProp[String(p.id)] || [];
+                if (currentFilter === 'ideal' && (perPerson > 4000 || p.beds < 3 || p.baths < 2)) return false;
+                if (currentFilter === 'pool' && !p.hasPool) return false;
+                if (currentFilter === 'walkable' && p.walkMinutes > 12) return false;
+                if (currentFilter === 'facebook' && !p.isFacebook) return false;
+                if (currentFilter === 'favorites' && propVotes.length === 0) return false;
+
+                if (query) {
+                    const haystack = `${p.title} ${p.zone} ${p.badge} ${p.pros.join(' ')} ${p.cons.join(' ')}`.toLowerCase();
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderAll() {
+            const filtered = getFilteredProperties();
+            const budgetOkProps = properties.filter(p => (p.totalRent / numRoomies) <= 4000);
+            const votedPropsCount = Object.values(votesByProp).filter(arr => Array.isArray(arr) && arr.length > 0).length;
+            document.getElementById('stat-total-options').textContent = properties.length;
+            document.getElementById('stat-budget-ok').textContent = budgetOkProps.length;
+            document.getElementById('stat-favs-count').textContent = votedPropsCount;
+            const fridayCounter = document.getElementById('friday-count');
+            if (fridayCounter) fridayCounter.textContent = fridayVisits.length;
+
+            // 1. Ranking Caminando al Tec
+            const sortedByWalk = [...properties].sort((a, b) => a.walkMinutes - b.walkMinutes);
+            const walkingListEl = document.getElementById('walking-comparison-list');
+            walkingListEl.innerHTML = sortedByWalk.map((p, idx) => {
+                const perPerson = Math.round(p.totalRent / numRoomies);
+                const isBudgetOk = perPerson <= 4000;
+                const barWidth = Math.min(100, Math.round((p.walkMinutes / 22) * 100));
+                return `
+                    <div onclick="focusOnMap(${p.id})" class="p-2.5 rounded-2xl border border-slate-100 hover:border-indigo-200 bg-slate-50/70 hover:bg-indigo-50/40 cursor-pointer transition-all">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-slate-800 truncate">${idx + 1}. ${p.title}</span>
+                            <span class="font-extrabold shrink-0 ${isBudgetOk ? 'text-emerald-600' : 'text-amber-600'}">$${perPerson.toLocaleString()}/p</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+                            <span>🚶‍♀️ <strong>${p.walkMinutes} min</strong> (${p.distanceKm}) • ${p.beds}h / ${p.baths}b</span>
+                            <span class="text-[10px] truncate max-w-[130px]">${p.zone.split('(')[0]}</span>
+                        </div>
+                        <div class="w-full bg-slate-200/70 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                            <div class="h-full rounded-full ${p.hasPool ? 'bg-cyan-500' : (p.walkMinutes <= 12 ? 'bg-emerald-500' : 'bg-indigo-500')}" style="width: ${barWidth}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Actualizar Pines en el Mapa
+            markersLayer.clearLayers();
+            filtered.forEach(p => {
+                const perPerson = Math.round(p.totalRent / numRoomies);
+                const isBudgetOk = perPerson <= 4000;
+                const pinColor = p.hasPool ? '#06b6d4' : (isBudgetOk ? '#10b981' : '#f59e0b');
+
+                const icon = L.divIcon({
+                    className: 'custom-pin',
+                    html: `<div style="background:${pinColor}; color:white; padding: 3px 7px; border-radius: 999px; font-weight: 800; font-size: 10px; border: 2px solid white; box-shadow: 0 3px 10px rgba(0,0,0,0.25); white-space: nowrap;">$${(perPerson/1000).toFixed(1)}k</div>`,
+                    iconSize: [44, 22],
+                    iconAnchor: [22, 11]
+                });
+
+                const walkingUrl = `https://www.google.com/maps/dir/?api=1&origin=${p.lat},${p.lng}&destination=${TEC_COORDS[0]},${TEC_COORDS[1]}&travelmode=walking`;
+
+                const marker = L.marker([p.lat, p.lng], { icon }).bindPopup(`
+                    <div class="w-56 space-y-1.5">
+                        <img src="${p.image}" onerror="this.src='https://placehold.co/400x200/e2e8f0/475569?text=Casita+Tec+Qro'" class="w-full h-24 object-cover rounded-lg">
+                        <div class="font-bold text-slate-900 text-xs leading-snug">${p.title}</div>
+                        <div class="text-[11px] text-slate-600">💰 <strong>$${perPerson.toLocaleString()}/persona</strong> (${numRoomies} roomies)</div>
+                        <div class="text-[11px] text-indigo-700 font-semibold">🚶‍♀️ ${p.walkMinutes} min caminando al Tec</div>
+                        <div class="flex gap-1.5 pt-1">
+                            <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-indigo-600 text-white text-[11px] font-semibold py-1.5 rounded-lg">Anuncio</a>
+                            <a href="${walkingUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-slate-100 text-slate-800 text-[11px] font-semibold py-1.5 rounded-lg">Ruta a pie</a>
+                        </div>
+                    </div>
+                `);
+                marker.propId = p.id;
+                markersLayer.addLayer(marker);
+            });
+
+            // 3. Renderizar Tarjetas
+            const grid = document.getElementById('properties-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200">
+                        <p class="text-slate-600 font-semibold">No hay opciones con ese filtro ahorita.</p>
+                        <button onclick="setFilter('all')" class="mt-3 text-xs font-bold text-indigo-600 hover:underline">Ver las 32 opciones</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(prop => {
+                const perPerson = Math.round(prop.totalRent / numRoomies);
+                const isBudgetOk = perPerson <= 4000;
+                const propVotes = votesByProp[String(prop.id)] || [];
+                const isFav = propVotes.includes(currentVoter);
+                const bookedInfo = fridayVisits.find(v => v.id === prop.id);
+                const walkingRouteUrl = `https://www.google.com/maps/dir/?api=1&origin=${prop.lat},${prop.lng}&destination=${TEC_COORDS[0]},${TEC_COORDS[1]}&travelmode=walking`;
+
+                return `
+                    <article class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border ${propVotes.length >= 2 ? 'border-pink-300 ring-2 ring-pink-100' : 'border-slate-200/80'} flex flex-col justify-between group">
+                        <div>
+                            <!-- Imagen y Badges -->
+                            <div class="relative h-48 overflow-hidden bg-slate-100">
+                                <img src="${prop.image}" alt="${prop.title}" onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=Casita+Tec+Queretaro'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/20"></div>
+
+                                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md ${prop.hasPool ? 'bg-cyan-500/95 text-white' : (isBudgetOk ? 'bg-emerald-500/95 text-white' : 'bg-amber-500/95 text-white')}">
+                                        ${prop.badge}
+                                    </span>
+                                    <button onclick="toggleFavorite(${prop.id})" class="px-2.5 h-8 rounded-full bg-white/95 backdrop-blur-md flex items-center gap-1 shadow hover:scale-105 transition-transform" title="Votar por esta opción">
+                                        <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}"></i>
+                                        <span class="text-xs font-extrabold text-slate-800">${propVotes.length}</span>
+                                    </button>
+                                </div>
+
+                                <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+                                    <div>
+                                        <span class="text-[11px] text-slate-200 block">Renta total: $${prop.totalRent.toLocaleString()}/mes</span>
+                                        <div class="text-xl font-extrabold tracking-tight flex items-baseline gap-1">
+                                            <span>$${perPerson.toLocaleString()}</span>
+                                            <span class="text-xs font-medium text-slate-200">/ persona (${numRoomies})</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-xl text-right border border-white/20">
+                                        <span class="text-xs font-extrabold block">🚶‍♀️ ${prop.walkMinutes} min</span>
+                                        <span class="text-[10px] text-slate-200">al Tec (${prop.distanceKm})</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contenido -->
+                            <div class="p-4 space-y-3">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base leading-snug">${prop.title}</h3>
+                                    <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
+                                        <span class="truncate">${prop.zone}</span>
+                                    </p>
+                                </div>
+
+                                <!-- Votos del Grupo en Vivo -->
+                                <div class="flex flex-wrap items-center gap-1.5 min-h-[24px]">
+                                    ${propVotes.length > 0
+                                        ? propVotes.map(voter => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-pink-50 text-pink-700 border border-pink-200">💗 ${voter}</span>`).join('')
+                                        : `<span class="text-[11px] text-slate-400 italic">Sin votos aún — sé la primera en darle 🤍</span>`
+                                    }
+                                </div>
+
+                                <!-- Specs -->
+                                <div class="grid grid-cols-3 gap-2 py-2 px-2.5 bg-slate-50 rounded-2xl border border-slate-100 text-center text-xs">
+                                    <div>
+                                        <span class="text-slate-400 text-[10px] block">Cuartos</span>
+                                        <span class="font-bold text-slate-800">${prop.beds} Hab.</span>
+                                    </div>
+                                    <div class="border-x border-slate-200/80">
+                                        <span class="text-slate-400 text-[10px] block">Baños</span>
+                                        <span class="font-bold ${prop.baths < 2 ? 'text-rose-600' : 'text-slate-800'}">${prop.baths} Baño${prop.baths > 1 ? 's' : ''}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 text-[10px] block">Muebles</span>
+                                        <span class="font-bold text-slate-800">${prop.furnished}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Pros y Contras -->
+                                <div class="space-y-1.5 text-xs">
+                                    ${prop.pros.map(pro => `
+                                        <div class="flex items-start gap-1.5 text-slate-700">
+                                            <span class="text-emerald-500 font-bold">✓</span>
+                                            <span>${pro}</span>
+                                        </div>
+                                    `).join('')}
+                                    ${prop.cons.map(con => `
+                                        <div class="flex items-start gap-1.5 text-slate-500">
+                                            <span class="text-amber-500 font-bold">!</span>
+                                            <span>${con}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="p-4 pt-0 flex flex-col gap-2">
+                            <button onclick="openRequestVisitModal(${prop.id})" class="w-full py-2.5 px-3 ${bookedInfo ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700'} text-white rounded-xl text-xs font-bold text-center shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                                <span>${bookedInfo ? `✅ Viernes ${bookedInfo.time} (${bookedInfo.by || 'Grupo'})` : '📅 Pedir Visita este Viernes'}</span>
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="${prop.link}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5">
+                                    <span>Ver Anuncio</span>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <a href="${walkingRouteUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5">
+                                    <span>Ruta a pie</span>
+                                    <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </div>
+                            <button onclick="focusOnMap(${prop.id})" class="w-full py-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition-all">
+                                📍 Ubicar en el mapa
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function focusOnMap(id) {
+            const prop = properties.find(p => p.id === id);
+            if (!prop) return;
+            document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            map.flyTo([prop.lat, prop.lng], 16, { duration: 1.1 });
+            markersLayer.eachLayer(layer => {
+                if (layer.propId === id) {
+                    setTimeout(() => layer.openPopup(), 700);
+                }
+            });
+        }
+
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddProperty(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-title').value;
+            const totalRent = parseInt(document.getElementById('new-rent').value, 10);
+            const walkMinutes = parseInt(document.getElementById('new-walk').value, 10);
+            const beds = parseInt(document.getElementById('new-beds').value, 10);
+            const baths = parseFloat(document.getElementById('new-baths').value);
+            const furnished = document.getElementById('new-furnished').value;
+            const zone = document.getElementById('new-zone').value;
+            const link = document.getElementById('new-link').value;
+            const notes = document.getElementById('new-notes').value || "Agregada desde el grupo";
+
+            const offsetLat = (Math.random() - 0.5) * 0.008;
+            const offsetLng = (Math.random() - 0.5) * 0.008;
+
+            const newProp = {
+                id: Date.now(),
+                title,
+                zone,
+                totalRent,
+                beds,
+                baths,
+                furnished,
+                walkMinutes,
+                distanceKm: `${(walkMinutes * 0.08).toFixed(1)} km`,
+                lat: TEC_COORDS[0] + offsetLat,
+                lng: TEC_COORDS[1] + offsetLng,
+                hasPool: notes.toLowerCase().includes('alberca'),
+                isFacebook: link.includes('facebook.com'),
+                status: "active",
+                badge: "Nueva Opción ✨",
+                image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
+                link,
+                pros: [notes],
+                cons: ["Pendiente confirmar disponibilidad"]
+            };
+
+            properties.unshift(newProp);
+            votesByProp[String(newProp.id)] = [currentVoter];
+            e.target.reset();
+            closeAddModal();
+            renderAll();
+            pushSharedState();
+            showToast("¡Nueva casita agregada y sincronizada con el grupo! 🏡");
+        }
+
+        function copyShareSummary() {
+            const topList = properties
+                .filter(p => (votesByProp[String(p.id)] || []).length > 0)
+                .sort((a, b) => (votesByProp[String(b.id)] || []).length - (votesByProp[String(a.id)] || []).length)
+                .slice(0, 6);
+            const listToShare = topList.length > 0 ? topList : properties.slice(0, 6);
+
+            let text = `🏡 *TOP CASITAS VOTADAS - TEC QRO (${numRoomies} roomies)* 💗✨\n_Meta: ≤ $4,000/persona | Visita este Viernes_\n\n`;
+            listToShare.forEach((p, i) => {
+                const pp = Math.round(p.totalRent / numRoomies);
+                const voters = (votesByProp[String(p.id)] || []).join(', ') || 'Sin votos';
+                text += `${i + 1}. *${p.title}*\n`;
+                text += `   💗 Votos: ${voters}\n`;
+                text += `   💰 *$${pp.toLocaleString()}/persona* ($${p.totalRent.toLocaleString()} total)\n`;
+                text += `   🚶‍♀️ ${p.walkMinutes} min caminando al Tec | ${p.beds} hab, ${p.baths} baño(s)\n`;
+                text += `   🔗 ${p.link}\n\n`;
+            });
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            showToast(`¡${listToShare.length} opciones copiadas para WhatsApp! 💗`);
+        }
+
+        function openRequestVisitModal(id) {
+            activeVisitProp = properties.find(p => p.id === id);
+            if (!activeVisitProp) return;
+            document.getElementById('visit-prop-title').textContent = `${activeVisitProp.title} ($${activeVisitProp.totalRent.toLocaleString()}/mes)`;
+            updateVisitMessage();
+            const modal = document.getElementById('visit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeVisitModal() {
+            const modal = document.getElementById('visit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateVisitMessage() {
+            if (!activeVisitProp) return;
+            const time = document.getElementById('visit-time-select').value;
+            const msg = `¡Hola! Qué tal 👋 Somos ${numRoomies} estudiantes del Tec de Monterrey Campus Querétaro y nos encantó su propiedad "${activeVisitProp.title}" (${activeVisitProp.zone}). ¿Sigue disponible para entrar a finales de enero / febrero? Nos gustaría mucho agendar una visita este viernes alrededor de las ${time}. ¡Quedamos al pendiente, muchas gracias! ✨`;
+            document.getElementById('visit-msg-text').value = msg;
+        }
+
+        function saveFridayVisit() {
+            if (!activeVisitProp) return;
+            const time = document.getElementById('visit-time-select').value;
+            const existingIdx = fridayVisits.findIndex(v => v.id === activeVisitProp.id);
+            if (existingIdx >= 0) {
+                fridayVisits[existingIdx].time = time;
+                fridayVisits[existingIdx].by = currentVoter;
+            } else {
+                fridayVisits.push({ id: activeVisitProp.id, time, by: currentVoter });
+            }
+            renderAll();
+            pushSharedState();
+        }
+
+        function sendWhatsAppVisit() {
+            saveFridayVisit();
+            const msg = encodeURIComponent(document.getElementById('visit-msg-text').value);
+            const rawPhone = document.getElementById('visit-phone-input').value.replace(/\D/g, '');
+            const waUrl = rawPhone ? `https://wa.me/52${rawPhone}?text=${msg}` : `https://api.whatsapp.com/send?text=${msg}`;
+            window.open(waUrl, '_blank');
+            closeVisitModal();
+            showToast("📅 ¡Agregada al itinerario del viernes y abriendo WhatsApp!");
+        }
+
+        function copyVisitAndOpenLink() {
+            saveFridayVisit();
+            const textarea = document.getElementById('visit-msg-text');
+            textarea.select();
+            document.execCommand('copy');
+            if (activeVisitProp && activeVisitProp.link) {
+                window.open(activeVisitProp.link, '_blank');
+            }
+            closeVisitModal();
+            showToast("📋 Mensaje copiado y anuncio abierto para pegarlo ✨");
+        }
+
+        function openFridayModal() {
+            const container = document.getElementById('friday-list-container');
+            if (fridayVisits.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Aún no agendas visitas para el viernes. Dale clic a <strong>"📅 Pedir Visita este Viernes"</strong> en cualquiera de las 32 opciones.</p>`;
+            } else {
+                const ordered = fridayVisits
+                    .map(v => ({ ...v, prop: properties.find(p => p.id === v.id) }))
+                    .filter(item => item.prop)
+                    .sort((a, b) => a.prop.walkMinutes - b.prop.walkMinutes);
+
+                container.innerHTML = ordered.map((item, idx) => {
+                    const pp = Math.round(item.prop.totalRent / numRoomies);
+                    return `
+                        <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-bold text-rose-600">Parada #${idx + 1} • ${item.time}</span>
+                                <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${item.prop.title}</h4>
+                                <p class="text-[11px] text-slate-500">🚶‍♀️ ${item.prop.walkMinutes} min del Tec • $${pp.toLocaleString()}/p • ${item.prop.zone}</p>
+                            </div>
+                            <button onclick="removeFridayVisit(${item.prop.id})" class="text-slate-400 hover:text-rose-600 p-1.5" title="Quitar">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+            const modal = document.getElementById('friday-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeFridayModal() {
+            const modal = document.getElementById('friday-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function removeFridayVisit(id) {
+            fridayVisits = fridayVisits.filter(v => v.id !== id);
+            renderAll();
+            pushSharedState();
+            openFridayModal();
+        }
+
+        function copyFridayItinerary() {
+            if (fridayVisits.length === 0) {
+                showToast("Primero agrega al menos una opción para el viernes");
+                return;
+            }
+            const ordered = fridayVisits
+                .map(v => ({ ...v, prop: properties.find(p => p.id === v.id) }))
+                .filter(item => item.prop)
+                .sort((a, b) => a.prop.walkMinutes - b.prop.walkMinutes);
+
+            let text = `🗓️ *ITINERARIO DE VISITAS VIERNES - CASITA TEC QRO* 💗✨\n_Ordenadas de más cerca a más lejos del campus:_\n\n`;
+            ordered.forEach((item, idx) => {
+                const pp = Math.round(item.prop.totalRent / numRoomies);
+                text += `${idx + 1}. *${item.prop.title}* (${item.time})\n`;
+                text += `   💰 *$${pp.toLocaleString()}/persona* | 🚶‍♀️ ${item.prop.walkMinutes} min caminando\n`;
+                text += `   📍 ${item.prop.zone}\n`;
+                text += `   🔗 ${item.prop.link}\n\n`;
+            });
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast("🗓️ ¡Itinerario del viernes copiado para Val y Fer!");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
